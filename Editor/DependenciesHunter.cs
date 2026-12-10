@@ -694,7 +694,7 @@ namespace DependenciesHunter
 
                     if (GUILayout.Button(guiContent, GUILayout.Width(300f), GUILayout.Height(18f)))
                     {
-                        Selection.objects = new[] { AssetDatabase.LoadMainAssetAtPath(asset.Path) };
+                        GUIUtilities.SelectAsset(asset.Path);
                     }
 
                     GUI.skin.button.alignment = alignment;
@@ -2195,10 +2195,33 @@ namespace DependenciesHunter
 
             if (GUILayout.Button(selectedObjectContent, GUILayout.Width(width), GUILayout.Height(18f)))
             {
-                Selection.objects = new[] { AssetDatabase.LoadMainAssetAtPath(assetPath) };
+                SelectAsset(assetPath);
             }
 
             GUI.skin.button.alignment = alignment;
+        }
+
+        /// <summary>
+        /// Selects the asset at the given path. With Ctrl (Cmd on macOS) held, toggles the asset
+        /// in the current selection instead of replacing it, like the Project window does.
+        /// </summary>
+        public static void SelectAsset(string assetPath)
+        {
+            var asset = AssetDatabase.LoadMainAssetAtPath(assetPath);
+            if (asset == null)
+                return;
+
+            if (!EditorGUI.actionKey)
+            {
+                Selection.objects = new[] { asset };
+                return;
+            }
+
+            var selection = new List<UnityEngine.Object>(Selection.objects);
+            if (!selection.Remove(asset))
+                selection.Add(asset);
+
+            Selection.objects = selection.ToArray();
         }
     }
 
